@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 4.3.0 - 2026-12-16
+
 ### Changed
 
 - Guzzle 8 is supported: the constraint is now `~6.0|^7.0|^8.7`.
