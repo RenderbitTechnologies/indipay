@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 4.2.0 - 2026-12-16
+
 ### Added
 
 - CCAvenue `verify()`, using CCAvenue's Order Status Tracker API. It reports `success`, `failure` or `pending`, and checks the order number and `order_amt`. The defaults follow the API Implementation Guide in the CCAvenue merchant dashboard: version `1.1`, paid when `order_status` is `Successful` or `Shipped`. They are configurable. API calls work only from IP addresses registered for API access on the merchant account.
