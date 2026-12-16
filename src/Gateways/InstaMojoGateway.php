@@ -61,7 +61,9 @@ class InstaMojoGateway implements PaymentGatewayInterface {
                                             'form_params' => $this->parameters,
                                         ])->getBody()->getContents();
         } catch (RequestException $e) {
-            $message = $e->hasResponse() ? $this->errorMessage(json_decode($e->getResponse()->getBody()->getContents())) : null;
+            // Guzzle 8 drops getResponse()/hasResponse() from RequestException; only its ResponseException subclass keeps getResponse().
+            $errorResponse = method_exists($e, 'getResponse') ? $e->getResponse() : null;
+            $message = $errorResponse ? $this->errorMessage(json_decode($errorResponse->getBody()->getContents())) : null;
             throw new IndipayGatewayException(
                 'InstaMojo payment request failed: '.($message ?: $e->getMessage()), 0, $e
             );
