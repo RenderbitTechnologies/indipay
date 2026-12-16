@@ -22,13 +22,16 @@ jobs:
         # PHPUnit-annotation data providers. Each Laravel release is tested on
         # the oldest and newest PHP the package has been verified with.
         include:
-          - { php: '8.1', laravel: '10.*', testbench: '8.*' }
-          - { php: '8.2', laravel: '11.*', testbench: '9.*' }
-          - { php: '8.3', laravel: '11.*', testbench: '9.*' }
-          - { php: '8.4', laravel: '11.*', testbench: '9.*' }
+          - { php: '8.1', laravel: '10.*', testbench: '8.*', eol: true }
+          - { php: '8.2', laravel: '11.*', testbench: '9.*', eol: true }
+          - { php: '8.3', laravel: '11.*', testbench: '9.*', eol: true }
+          - { php: '8.4', laravel: '11.*', testbench: '9.*', eol: true }
           - { php: '8.2', laravel: '12.*', testbench: '10.*' }
           - { php: '8.3', laravel: '12.*', testbench: '10.*' }
           - { php: '8.4', laravel: '12.*', testbench: '10.*' }
+          - { php: '8.3', laravel: '13.*', testbench: '11.*' }
+          - { php: '8.4', laravel: '13.*', testbench: '11.*' }
+          - { php: '8.5', laravel: '13.*', testbench: '11.*' }
           - { php: '8.0', laravel: '9.*', testbench: '7.*', phpunit: '^9.5', legacy: true }
           - { php: '8.3', laravel: '9.*', testbench: '7.*', phpunit: '^9.5', legacy: true }
           - { php: '7.3', laravel: '8.*', testbench: '6.*', phpunit: '^9.3', legacy: true }
@@ -55,12 +58,15 @@ jobs:
 
       - name: Install dependencies
         run: |
-          if [ "${{ matrix.legacy }}" = "true" ]; then
-            # The old Laravel, Carbon and PHPUnit releases these jobs test have
-            # known security advisories, which Composer 2.9+ refuses to install
-            # unless told otherwise. Carbon 1 also ships a plugin that Composer
-            # must be told not to run.
+          if [ "${{ matrix.legacy }}" = "true" ] || [ "${{ matrix.eol }}" = "true" ]; then
+            # Laravel releases past end of security support (everything up to
+            # 11), and the Carbon and PHPUnit versions they pull in, have known
+            # security advisories. Composer 2.9+ refuses to install them unless
+            # told otherwise. These jobs only run the test suite.
             export COMPOSER_NO_SECURITY_BLOCKING=1
+          fi
+          if [ "${{ matrix.legacy }}" = "true" ]; then
+            # Carbon 1 ships a plugin that Composer must be told not to run.
             composer config --no-plugins allow-plugins.kylekatarnls/update-helper false
           fi
           composer require "illuminate/support:${{ matrix.laravel }}" --no-update --no-interaction
