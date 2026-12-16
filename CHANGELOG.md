@@ -2,6 +2,8 @@
 
 ## Unreleased
 
+## 4.1.0 - 2026-12-16
+
 ### Added
 
 - Laravel 13 support (`illuminate/support` `^13.0`), tested on PHP 8.3 to 8.5 with Testbench 11 and PHPUnit 11.
