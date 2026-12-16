@@ -29,6 +29,9 @@ jobs:
           - { php: '8.2', laravel: '12.*', testbench: '10.*' }
           - { php: '8.3', laravel: '12.*', testbench: '10.*' }
           - { php: '8.4', laravel: '12.*', testbench: '10.*' }
+          - { php: '8.3', laravel: '13.*', testbench: '11.*' }
+          - { php: '8.4', laravel: '13.*', testbench: '11.*' }
+          - { php: '8.5', laravel: '13.*', testbench: '11.*' }
           - { php: '8.0', laravel: '9.*', testbench: '7.*', phpunit: '^9.5', legacy: true }
           - { php: '8.3', laravel: '9.*', testbench: '7.*', phpunit: '^9.5', legacy: true }
           - { php: '7.3', laravel: '8.*', testbench: '6.*', phpunit: '^9.3', legacy: true }

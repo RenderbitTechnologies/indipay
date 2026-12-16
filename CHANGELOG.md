@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- Laravel 13 support (`illuminate/support` `^13.0`), tested on PHP 8.3 to 8.5 with Testbench 11 and PHPUnit 11.
+- README: Laravel 13 setup. Its `web` group uses `PreventRequestForgery`, so that is the class to replace with the published CSRF middleware; replacing `ValidateCsrfToken` does nothing there and gateway POST-backs fail with a 419.
+
 ## 4.0.0 - 2026-10-18
 
 This release covers every change since `v3.2.0`. Read the breaking changes before upgrading from 3.x.

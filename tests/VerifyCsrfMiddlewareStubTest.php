@@ -30,7 +30,11 @@ class VerifyCsrfMiddlewareStubTest extends TestCase
     {
         $method = new ReflectionMethod($this->middleware(), 'handle');
 
-        $this->assertSame(\Illuminate\Foundation\Http\Middleware\VerifyCsrfToken::class, $method->class);
+        // Laravel 13 declares handle() on PreventRequestForgery, which
+        // VerifyCsrfToken now extends; older releases declare it on
+        // VerifyCsrfToken itself. Either way it must be Laravel's, not the stub's.
+        $this->assertNotSame(\App\Http\Middleware\VerifyCsrfMiddleware::class, $method->class);
+        $this->assertStringStartsWith('Illuminate\\Foundation\\Http\\Middleware\\', $method->class);
     }
 
     public function test_it_excludes_configured_routes()

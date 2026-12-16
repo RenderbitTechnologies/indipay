@@ -26,7 +26,7 @@ A Laravel package for Indian payment gateways.
 
 ## Requirements
 
-- Laravel 5.6 to 12
+- Laravel 5.6 to 13
 - Guzzle 6 or 7
 
 CI tests every Laravel release in that range, each on the oldest and newest PHP it has been verified with:
@@ -42,6 +42,7 @@ CI tests every Laravel release in that range, each on the oldest and newest PHP 
 | 10 | 8.1 | 8 | 10 |
 | 11 | 8.2–8.4 | 9 | 10 or 11 |
 | 12 | 8.2–8.4 | 10 | 10 or 11 |
+| 13 | 8.3–8.5 | 11 | 11 |
 
 ## Installation
 
@@ -102,7 +103,7 @@ App\Http\Middleware\VerifyCsrfMiddleware::class,
 
 > You may instead keep `VerifyCsrfToken` and add the response routes to its `$except` array. This needs no extra class.
 
-*Laravel 11 and above:* there is no `app/Http/Kernel.php`. Swap the middleware in `bootstrap/app.php`:
+*Laravel 11 and 12:* there is no `app/Http/Kernel.php`. Swap the middleware in `bootstrap/app.php`:
 
 ```php
 ->withMiddleware(function (Middleware $middleware) {
@@ -113,6 +114,18 @@ App\Http\Middleware\VerifyCsrfMiddleware::class,
 ```
 
 > You may instead skip the published middleware and list the response routes with `$middleware->validateCsrfTokens(except: ['indipay/response']);`
+
+*Laravel 13:* the `web` group uses `PreventRequestForgery` instead of `ValidateCsrfToken`, so replace that class. Replacing `ValidateCsrfToken` matches nothing on Laravel 13: the gateway's POST-back would still be checked for a CSRF token and fail with a 419.
+
+```php
+->withMiddleware(function (Middleware $middleware) {
+    $middleware->web(replace: [
+        \Illuminate\Foundation\Http\Middleware\PreventRequestForgery::class => \App\Http\Middleware\VerifyCsrfMiddleware::class,
+    ]);
+})
+```
+
+> You may instead skip the published middleware and list the response routes with `$middleware->preventRequestForgery(except: ['indipay/response']);`
 
 ## Configuration
 
@@ -295,7 +308,7 @@ composer install
 composer test
 ```
 
-The repository does not commit a `composer.lock`, so `composer install` picks the newest versions that work with your PHP: Laravel 12 on PHP 8.2 or later, and Laravel 10 on PHP 8.1.
+The repository does not commit a `composer.lock`, so `composer install` picks the newest versions that work with your PHP: Laravel 13 on PHP 8.3 or later, Laravel 12 on PHP 8.2, and Laravel 10 on PHP 8.1.
 
 Tests use [Orchestra Testbench](https://github.com/orchestral/testbench) and make no network calls.
 
