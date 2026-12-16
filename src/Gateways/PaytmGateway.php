@@ -292,7 +292,7 @@ class PaytmGateway implements PaymentGatewayInterface, VerifiesPayments {
         $postData = 'JsonData='.urlencode(json_encode($requestParamList));
         $client = $this->client ?: new \GuzzleHttp\Client();
         try {
-            // post() exists on Guzzle 5's interface and on Guzzle 6/7's Client.
+            // post() exists on Guzzle's Client and on any duck-typed client that only has post().
             $res = $client->post($apiURL, [
                 'headers' => ['Content-Type' => 'application/json'],
                 'body' => $postData,

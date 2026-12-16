@@ -2,6 +2,10 @@
 
 ## Unreleased
 
+### Changed
+
+- **Requirements:** Guzzle `^7.15.2|^8.7` (was `~6.0|^7.0|^8.7`) and PHP `^7.2.5|^8.0` (was `^7.1.3|^8.0`). Guzzle 6 and Guzzle 7 before 7.15.2 have known security advisories, and Guzzle 7.15.2 needs PHP 7.2.5. Laravel 5.6 to 13 are still supported. On PHP 7.1 or Guzzle 6, Composer keeps installing 4.3.0.
+
 ## 4.3.0 - 2026-12-16
 
 ### Changed

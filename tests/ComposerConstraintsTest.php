@@ -15,13 +15,13 @@ class ComposerConstraintsTest extends TestCase
 
     public function test_guzzle_constraint_excludes_guzzle_5()
     {
-        // The gateways use form_params and Client::request(), added in Guzzle 6.
-        $this->assertSame('~6.0|^7.0|^8.7', $this->require_()['guzzlehttp/guzzle']);
+        // Guzzle 6 and 7 before 7.15.2 have known security advisories (the newest fixed in 7.15.2); Guzzle 8.0.0 has two, fixed in 8.0.1.
+        $this->assertSame('^7.15.2|^8.7', $this->require_()['guzzlehttp/guzzle']);
     }
 
     public function test_php_constraint_has_real_floor_and_upper_bound()
     {
-        // The code uses `??` (PHP 7.0+) and Laravel 5.6 needs PHP 7.1.3.
-        $this->assertSame('^7.1.3|^8.0', $this->require_()['php']);
+        // Guzzle 7.15.2, the lowest version without known advisories, needs PHP 7.2.5.
+        $this->assertSame('^7.2.5|^8.0', $this->require_()['php']);
     }
 }

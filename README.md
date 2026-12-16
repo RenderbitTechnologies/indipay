@@ -3,7 +3,7 @@
 [![Tests](https://github.com/RenderbitTechnologies/indipay/actions/workflows/tests.yml/badge.svg?branch=master)](https://github.com/RenderbitTechnologies/indipay/actions/workflows/tests.yml)
 [![PHP](https://img.shields.io/badge/PHP-8.1%E2%80%938.4-777BB4?logo=php&logoColor=white)](https://www.php.net/)
 [![Laravel](https://img.shields.io/badge/Laravel-5.6%E2%80%9312-FF2D20?logo=laravel&logoColor=white)](https://laravel.com/)
-[![Guzzle](https://img.shields.io/badge/Guzzle-6%E2%80%938-4B8BBE)](https://docs.guzzlephp.org/)
+[![Guzzle](https://img.shields.io/badge/Guzzle-7.15%E2%80%938-4B8BBE)](https://docs.guzzlephp.org/)
 [![PHPUnit](https://img.shields.io/badge/PHPUnit-10%20%7C%2011-3C9CD7)](https://phpunit.de/)
 [![License: MIT](https://img.shields.io/badge/License-MIT-green.svg)](LICENSE)
 
@@ -26,15 +26,16 @@ A Laravel package for Indian payment gateways.
 
 ## Requirements
 
+- PHP 7.2.5 or newer
 - Laravel 5.6 to 13
-- Guzzle 6, 7 or 8 (Guzzle 8 needs PHP 7.4+)
+- Guzzle 7.15.2 or newer, or Guzzle 8.7 or newer (Guzzle 8 needs PHP 7.4+). Older Guzzle versions have known security advisories.
 
 CI tests every Laravel release in that range, each on the oldest and newest PHP it has been verified with:
 
 | Laravel | PHP | Testbench | PHPUnit |
 |---|---|---|---|
-| 5.6, 5.7 | 7.1, 7.3 | 3.6, 3.7 | 7 |
-| 5.8 | 7.1, 7.4 | 3.8 | 7 |
+| 5.6, 5.7 | 7.2, 7.3 | 3.6, 3.7 | 7 |
+| 5.8 | 7.2, 7.4 | 3.8 | 7 |
 | 6 | 7.2, 8.0 | 4 | 8 |
 | 7 | 7.2, 8.0 | 5 | 8 or 9 |
 | 8 | 7.3, 8.1 | 6 | 9 |
