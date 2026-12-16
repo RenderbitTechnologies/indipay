@@ -17,11 +17,11 @@ No linter or build step. Tests use Orchestra Testbench and make no network calls
 
 ## Cross-version support is the top constraint
 
-Declared range: PHP `^7.1.3|^8.0`, `illuminate/support` 5.6–12, Guzzle 6|7. CI
+Declared range: PHP `^7.2.5|^8.0`, `illuminate/support` 5.6–13, Guzzle `^7.15.2|^8.7`. CI
 (`.github/workflows/tests.yml`) tests each Laravel release on its oldest and newest verified PHP,
 so everything in `src/` and `tests/` must run on all of them:
 
-- Write `src/` and `tests/` in the PHP 7.1 style the files already use (`array()`, `<?php namespace
+- Write `src/` and `tests/` in the PHP 7.2 style the files already use (`array()`, `<?php namespace
   X;` on one line). PHP 8-only syntax — typed properties, union types, `match`, nullsafe, named
   args, constructor promotion — breaks the legacy CI jobs.
 - Tests must run on PHPUnit 7 to 11. Use the shims in `tests/TestCase.php`

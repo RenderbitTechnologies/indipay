@@ -19,7 +19,7 @@ There is no linter or build step. Tests use Orchestra Testbench and make no netw
 
 ## Supported range and legacy CI
 
-The declared range is very wide: PHP `^7.1.3|^8.0`, `illuminate/support` 5.6 to 13, Guzzle 6 or 7. `.github/workflows/tests.yml` tests each Laravel release on its oldest and newest verified PHP. Code in `src/` and `tests/` must keep working on all of them:
+The declared range is very wide: PHP `^7.2.5|^8.0`, `illuminate/support` 5.6 to 13, Guzzle `^7.15.2|^8.7`. `.github/workflows/tests.yml` tests each Laravel release on its oldest and newest verified PHP. Code in `src/` and `tests/` must keep working on all of them:
 
 - No PHP 8-only syntax in `src/` (no typed properties, union types, `match`, nullsafe, named args, constructor promotion). Older code style (`array()`, `<?php namespace X;` on one line) is what the files already use.
 - Tests must run on PHPUnit 7 to 11. `tests/TestCase.php` has shims for this (`assertPatternMatches`, `getProtected`, a guarded `withoutDeprecationHandling`); use them instead of newer-only PHPUnit APIs.
