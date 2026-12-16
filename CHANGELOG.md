@@ -2,6 +2,14 @@
 
 ## Unreleased
 
+### Changed
+
+- Guzzle 8 is supported: the constraint is now `~6.0|^7.0|^8.7`.
+
+### Fixed
+
+- InstaMojo `request()` no longer fails with `Call to undefined method ...::hasResponse()` on Guzzle 8 when the API returns a 4xx or 5xx reply; it throws `IndipayGatewayException` with the API's error message as on Guzzle 6 and 7.
+
 ## 4.2.0 - 2026-12-16
 
 ### Added

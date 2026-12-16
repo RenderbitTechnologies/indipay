@@ -16,7 +16,7 @@ class ComposerConstraintsTest extends TestCase
     public function test_guzzle_constraint_excludes_guzzle_5()
     {
         // The gateways use form_params and Client::request(), added in Guzzle 6.
-        $this->assertSame('~6.0|^7.0', $this->require_()['guzzlehttp/guzzle']);
+        $this->assertSame('~6.0|^7.0|^8.7', $this->require_()['guzzlehttp/guzzle']);
     }
 
     public function test_php_constraint_has_real_floor_and_upper_bound()
