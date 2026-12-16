@@ -21,7 +21,10 @@ class VerifyCsrfMiddlewareStubTest extends TestCase
     private function excepted($middleware, $uri)
     {
         $method = new ReflectionMethod($middleware, 'inExceptArray');
-        $method->setAccessible(true);
+        // Needed before PHP 8.1, and deprecated from PHP 8.5.
+        if (PHP_VERSION_ID < 80100) {
+            $method->setAccessible(true);
+        }
 
         return $method->invoke($middleware, Request::create($uri, 'POST'));
     }
@@ -53,7 +56,9 @@ class VerifyCsrfMiddlewareStubTest extends TestCase
         $this->assertFalse($this->excepted($middleware, '/webhook'));
 
         $property = new \ReflectionProperty($middleware, 'except');
-        $property->setAccessible(true);
+        if (PHP_VERSION_ID < 80100) {
+            $property->setAccessible(true);
+        }
         $property->setValue($middleware, ['webhook']);
 
         $this->assertTrue($this->excepted($middleware, '/webhook'));
