@@ -123,7 +123,6 @@ class IndipayTest extends TestCase
     public static function gatewaysWithoutVerify()
     {
         return [
-            'ccavenue' => [CCAvenueGateway::class],
             'payumoney' => [PayUMoneyGateway::class],
             'ebs' => [EBSGateway::class],
             'citrus' => [CitrusGateway::class],
