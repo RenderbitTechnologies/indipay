@@ -25,13 +25,14 @@ return [
         'currency' => env('INDIPAY_CURRENCY', 'INR'),
         'language' => env('INDIPAY_LANGUAGE', 'EN'),
 
-        // Order Status Tracker API, used by verify(). Check these against the API document in your CCAvenue dashboard.
+        // Order Status Tracker API, used by verify(). Values from the API Implementation Guide in the CCAvenue dashboard.
+        // CCAvenue only accepts API calls from IP addresses registered for API access on your account (error 51407 otherwise).
         'statusEndPoint' => env('INDIPAY_CCAVENUE_STATUS_URL', 'https://api.ccavenue.com/apis/servlet/DoWebTrans'),
         'statusTestEndPoint' => env('INDIPAY_CCAVENUE_STATUS_TEST_URL', 'https://apitest.ccavenue.com/apis/servlet/DoWebTrans'),
-        'statusApiVersion' => env('INDIPAY_CCAVENUE_STATUS_API_VERSION', '1.2'),
+        'statusApiVersion' => env('INDIPAY_CCAVENUE_STATUS_API_VERSION', '1.1'),
         // order_status values that mean paid, and that mean definitely not paid. Anything else is reported as pending.
-        'paidStatuses' => ['Success', 'Successful', 'Shipped'],
-        'failedStatuses' => ['Aborted', 'Failure', 'Unsuccessful', 'Invalid', 'Cancelled', 'Fraud', 'Auto-Cancelled', 'Auto-Reversed', 'Refunded', 'Chargeback', 'System refund'],
+        'paidStatuses' => ['Successful', 'Shipped'],
+        'failedStatuses' => ['Aborted', 'Unsuccessful', 'Invalid', 'Cancelled', 'Fraud', 'Auto-Cancelled', 'Auto-Reversed', 'Refunded', 'Chargeback', 'System refund'],
     ],
 
     'payumoney' => [                         // PayUMoney Parameters

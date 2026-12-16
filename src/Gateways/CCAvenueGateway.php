@@ -19,9 +19,9 @@ class CCAvenueGateway implements PaymentGatewayInterface, VerifiesPayments {
     protected $testEndPoint = 'https://test.ccavenue.com/transaction/transaction.do?command=initiateTransaction';
     protected $statusLiveEndPoint = 'https://api.ccavenue.com/apis/servlet/DoWebTrans';
     protected $statusTestEndPoint = 'https://apitest.ccavenue.com/apis/servlet/DoWebTrans';
-    protected $statusApiVersion = '1.2';
-    protected $paidStatuses = array('Success', 'Successful', 'Shipped');
-    protected $failedStatuses = array('Aborted', 'Failure', 'Unsuccessful', 'Invalid', 'Cancelled', 'Fraud', 'Auto-Cancelled', 'Auto-Reversed', 'Refunded', 'Chargeback', 'System refund');
+    protected $statusApiVersion = '1.1';
+    protected $paidStatuses = array('Successful', 'Shipped');
+    protected $failedStatuses = array('Aborted', 'Unsuccessful', 'Invalid', 'Cancelled', 'Fraud', 'Auto-Cancelled', 'Auto-Reversed', 'Refunded', 'Chargeback', 'System refund');
     protected $client;
     public $response = '';
 

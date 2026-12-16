@@ -84,7 +84,7 @@ class CCAvenueVerifyTest extends TestCase
         $this->assertSame('orderStatusTracker', $form['command']);
         $this->assertSame('JSON', $form['request_type']);
         $this->assertSame('JSON', $form['response_type']);
-        $this->assertSame('1.2', $form['version']);
+        $this->assertSame('1.1', $form['version']);
         $this->assertSame(
             ['order_no' => 'ORD-1'],
             json_decode((new CCAvenueGateway())->decrypt($form['enc_request'], 'CCA_WORKING_KEY'), true)
@@ -104,13 +104,13 @@ class CCAvenueVerifyTest extends TestCase
     public function test_endpoints_and_version_come_from_config()
     {
         Config::set('indipay.ccavenue.statusTestEndPoint', 'https://example.test/status');
-        Config::set('indipay.ccavenue.statusApiVersion', '1.1');
+        Config::set('indipay.ccavenue.statusApiVersion', '1.2');
         $gateway = $this->gatewayAnswering([$this->reply($this->order())]);
 
         $gateway->verify(['order_id' => 'ORD-1', 'amount' => '1000']);
 
         $this->assertSame('https://example.test/status', (string) $this->history[0]['request']->getUri());
-        $this->assertSame('1.1', $this->sentForm()['version']);
+        $this->assertSame('1.2', $this->sentForm()['version']);
     }
 
     public function test_a_published_config_without_the_status_keys_uses_the_defaults()
@@ -129,7 +129,7 @@ class CCAvenueVerifyTest extends TestCase
         $result = $gateway->verify(['order_id' => 'ORD-1', 'amount' => '1000']);
 
         $this->assertSame('https://apitest.ccavenue.com/apis/servlet/DoWebTrans', (string) $this->history[0]['request']->getUri());
-        $this->assertSame('1.2', $this->sentForm()['version']);
+        $this->assertSame('1.1', $this->sentForm()['version']);
         $this->assertSame('success', $result['status']);
     }
 
@@ -202,7 +202,7 @@ class CCAvenueVerifyTest extends TestCase
 
     public function test_it_reads_an_older_key_value_body()
     {
-        $plain = 'order_no=ORD-1&order_status=Success&order_amt=1000.00&reference_no=112233445566';
+        $plain = 'order_no=ORD-1&order_status=Successful&order_amt=1000.00&reference_no=112233445566';
         $gateway = $this->gatewayAnswering([new Response(200, [], 'status=0&enc_response='.$this->encrypted($plain))]);
 
         $result = $gateway->verify(['order_id' => 'ORD-1', 'amount' => '1000']);
@@ -213,7 +213,7 @@ class CCAvenueVerifyTest extends TestCase
 
     public function test_a_key_value_body_with_a_duplicate_field_is_pending()
     {
-        $plain = 'order_no=ORD-1&order_status=Aborted&order_status=Success&order_amt=1000';
+        $plain = 'order_no=ORD-1&order_status=Aborted&order_status=Successful&order_amt=1000';
         $gateway = $this->gatewayAnswering([new Response(200, [], 'status=0&enc_response='.$this->encrypted($plain))]);
 
         $result = $gateway->verify(['order_id' => 'ORD-1', 'amount' => '1000']);
@@ -225,12 +225,11 @@ class CCAvenueVerifyTest extends TestCase
     public static function orderStatuses()
     {
         return [
-            'Success' => ['Success', 'success'],
+            // Values from the API Implementation Guide in the CCAvenue dashboard.
             'Successful' => ['Successful', 'success'],
             'Shipped' => ['Shipped', 'success'],
             'case-insensitive' => ['SUCCESSFUL', 'success'],
             'Aborted' => ['Aborted', 'failure'],
-            'Failure' => ['Failure', 'failure'],
             'Unsuccessful' => ['Unsuccessful', 'failure'],
             'Invalid' => ['Invalid', 'failure'],
             'Cancelled' => ['Cancelled', 'failure'],
@@ -239,6 +238,12 @@ class CCAvenueVerifyTest extends TestCase
             'Auto-Reversed' => ['Auto-Reversed', 'failure'],
             'Initiated' => ['Initiated', 'pending'],
             'Awaited' => ['Awaited', 'pending'],
+            'Chargeback' => ['Chargeback', 'failure'],
+            'System refund' => ['System refund', 'failure'],
+            'Auto-Cancelled' => ['Auto-Cancelled', 'failure'],
+            // Redirect-callback values, not documented for the status API: never trusted as paid or failed.
+            'Success (redirect vocabulary)' => ['Success', 'pending'],
+            'Failure (redirect vocabulary)' => ['Failure', 'pending'],
             'Timeout' => ['Timeout', 'pending'],
             'an unknown value' => ['Something New', 'pending'],
             'empty' => ['', 'pending'],
@@ -306,6 +311,7 @@ class CCAvenueVerifyTest extends TestCase
 
     public function test_an_api_error_in_the_envelope_is_pending()
     {
+        // Reply observed from api.ccavenue.com for an access code not enabled for API calls.
         $result = $this->gatewayAnswering([new Response(200, [], "status=1&enc_response=Access_code: Invalid Parameter\n&enc_error_code=51407")])
             ->verify(['order_id' => 'ORD-1', 'amount' => '1000']);
 

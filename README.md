@@ -324,16 +324,18 @@ Otherwise it returns the order's fields from CCAvenue, such as `order_status`, `
 
 `amount` is compared with `order_amt`, the order's own amount. If your account adds a surcharge, the customer pays more than that, and the gross amount is returned separately in `order_gross_amt`.
 
-The status API's details are configurable in `config/indipay.php` under `ccavenue`, because CCAvenue documents them only in the merchant dashboard. **Check the defaults against the API document for your account before you rely on them:**
+The defaults follow the API Implementation Guide in the CCAvenue merchant dashboard (Resources → API Implementation Guide). They are configurable in `config/indipay.php` under `ccavenue`.
+
+**CCAvenue accepts API calls only from IP addresses registered for API access on your account.** Registering an IP gives it its own access code, and the encryption key is mapped to that access code. A call from an IP that isn't registered, or one that uses your website's access code, fails with `status=1`, `Access_code: Invalid Parameter` and error code `51407`, "You are not allowed to perform this operation". `verify()` reports that as `pending`, with the message in `error`.
 
 - `statusEndPoint` / `statusTestEndPoint` (`INDIPAY_CCAVENUE_STATUS_URL`, `INDIPAY_CCAVENUE_STATUS_TEST_URL`): default `https://api.ccavenue.com/apis/servlet/DoWebTrans` and `https://apitest.ccavenue.com/apis/servlet/DoWebTrans`.
-- `statusApiVersion` (`INDIPAY_CCAVENUE_STATUS_API_VERSION`): default `1.2`. Some integrations use `1.1`.
-- `paidStatuses`: default `Success`, `Successful`, `Shipped`.
-- `failedStatuses`: default `Aborted`, `Failure`, `Unsuccessful`, `Invalid`, `Cancelled`, `Fraud`, `Auto-Cancelled`, `Auto-Reversed`, `Refunded`, `Chargeback`, `System refund`.
+- `statusApiVersion` (`INDIPAY_CCAVENUE_STATUS_API_VERSION`): default `1.1`, the guide's current value.
+- `paidStatuses`: default `Successful` and `Shipped` ("transaction is confirmed"). `Success` is what the redirect callback sends. The status API does not document it, so the status API reports it as `pending`.
+- `failedStatuses`: default `Aborted`, `Unsuccessful`, `Invalid`, `Cancelled`, `Fraud`, `Auto-Cancelled`, `Auto-Reversed`, `Refunded`, `Chargeback`, `System refund`. The guide's other values, `Initiated` and `Awaited`, are `pending`.
 
 Status values are compared without regard to case. A published config from an earlier release has none of these keys, and the defaults apply.
 
-The reply may be form-encoded (`status=0&enc_response=...`) or JSON. Its decrypted body may be JSON (wrapped in `Order_Status_Result` or flat) or `key=value&...`. All of these are read.
+The reply envelope is form-encoded (`status=...&enc_response=...&enc_error_code=...`). A JSON envelope is also accepted. The decrypted body is JSON as the guide shows it: flat, or wrapped in `Order_Status_Result`. The older `key=value&...` form is also read.
 
 ## Testing
 
