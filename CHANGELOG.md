@@ -2,6 +2,11 @@
 
 ## Unreleased
 
+### Added
+
+- CCAvenue `verify()`, using CCAvenue's Order Status Tracker API. It reports `success`, `failure` or `pending`, and checks the order number and `order_amt`. The endpoints, API version and the `order_status` values that count as paid or failed are configurable, because CCAvenue documents them only in the merchant dashboard. Check the defaults against your account's API document.
+- `CCAvenueGateway` accepts an optional `GuzzleHttp\ClientInterface` in the constructor, used by `verify()`.
+
 ## 4.1.0 - 2026-12-16
 
 ### Added

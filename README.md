@@ -13,7 +13,7 @@ A Laravel package for Indian payment gateways.
 
 | Gateway | Name to use in code | Verify support |
 |---|---|---|
-| [CCAvenue](https://www.ccavenue.com/) | `CCAvenue` | No |
+| [CCAvenue](https://www.ccavenue.com/) | `CCAvenue` | Yes |
 | [PayUMoney](https://www.payumoney.com/) | `PayUMoney` | No |
 | [EBS](https://www.ebs.in) | `EBS` | No |
 | [CitrusPay](http://www.citruspay.com/) | `Citrus` | No |
@@ -266,13 +266,20 @@ public function response(Request $request)
 
 ## Payment Verification
 
-Paytm and Mocker can look up a payment's status, for example when it is still pending. Calling `verify()` on any other gateway throws `Softon\Indipay\Exceptions\UnsupportedOperationException`. A custom gateway opts in by implementing `Softon\Indipay\Gateways\VerifiesPayments`:
+CCAvenue, Paytm and Mocker can look up a payment's status, for example when it is still pending, or when the customer paid but your response route never received the callback. Calling `verify()` on any other gateway throws `Softon\Indipay\Exceptions\UnsupportedOperationException`. A custom gateway opts in by implementing `Softon\Indipay\Gateways\VerifiesPayments`:
 
 ```php
 // Paytm
 $order = Indipay::gateway('Paytm')->verify([
     'ORDERID' => '3322344231223',
     'amount' => '1200.00',
+]);
+
+// CCAvenue
+$order = Indipay::gateway('CCAvenue')->verify([
+    'order_id' => '3322344231223',
+    'amount' => '1200.00',
+    'tracking_id' => '112233445566', // optional: CCAvenue's tracking_id, if you have it
 ]);
 
 // Mocker
@@ -300,6 +307,33 @@ If the status call fails (a network or TLS error, a non-200 reply, or a body tha
 **Paytm's `verify()` requires `amount`.** Without it, `verify()` returns `false` and makes no status call. (In 3.x it raised a deprecation notice and accepted any amount.)
 
 Mocker's `verify()` throws `IndipayParametersMissingException` without `transaction_no` and `amount`, and reports `success` only when the reply's `amount` matches.
+
+### CCAvenue
+
+CCAvenue's `verify()` calls the Order Status Tracker API (`command=orderStatusTracker`), sending `order_id` as `order_no` and `tracking_id`, when given, as `reference_no`. It returns `false` when `order_id` or `amount` is missing, and makes no call.
+
+Otherwise it returns the order's fields from CCAvenue, such as `order_status`, `order_amt`, `order_gross_amt`, `reference_no` and `order_bank_ref_no`. Their `status` is one of three values:
+
+| `status` | When |
+|---|---|
+| `success` | `order_status` is in `paidStatuses`, the reply's `order_no` is `order_id`, and `order_amt` equals `amount` (compared as numbers) |
+| `failure` | `order_status` is in `failedStatuses`, or the reply is about another order, or a paid order's `order_amt` is not `amount` |
+| `pending` | anything else: `Initiated`, `Awaited`, `Timeout`, an `order_status` in neither list, an API error, or a call that failed or could not be read |
+
+**Treat `pending` as "ask again later", never as "not paid".** CCAvenue's own `status` field, if any, is returned as `ccavenue_status`, and the reason for a `pending` or mismatched result is in `error`.
+
+`amount` is compared with `order_amt`, the order's own amount. If your account adds a surcharge, the customer pays more than that, and the gross amount is returned separately in `order_gross_amt`.
+
+The status API's details are configurable in `config/indipay.php` under `ccavenue`, because CCAvenue documents them only in the merchant dashboard. **Check the defaults against the API document for your account before you rely on them:**
+
+- `statusEndPoint` / `statusTestEndPoint` (`INDIPAY_CCAVENUE_STATUS_URL`, `INDIPAY_CCAVENUE_STATUS_TEST_URL`): default `https://api.ccavenue.com/apis/servlet/DoWebTrans` and `https://apitest.ccavenue.com/apis/servlet/DoWebTrans`.
+- `statusApiVersion` (`INDIPAY_CCAVENUE_STATUS_API_VERSION`): default `1.2`. Some integrations use `1.1`.
+- `paidStatuses`: default `Success`, `Successful`, `Shipped`.
+- `failedStatuses`: default `Aborted`, `Failure`, `Unsuccessful`, `Invalid`, `Cancelled`, `Fraud`, `Auto-Cancelled`, `Auto-Reversed`, `Refunded`, `Chargeback`, `System refund`.
+
+Status values are compared without regard to case. A published config from an earlier release has none of these keys, and the defaults apply.
+
+The reply may be form-encoded (`status=0&enc_response=...`) or JSON. Its decrypted body may be JSON (wrapped in `Order_Status_Result` or flat) or `key=value&...`. All of these are read.
 
 ## Testing
 
