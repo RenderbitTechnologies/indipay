@@ -13,7 +13,7 @@ A Laravel package for Indian payment gateways.
 
 | Gateway | Name to use in code | Verify support |
 |---|---|---|
-| [CCAvenue](https://www.ccavenue.com/) | `CCAvenue` | No |
+| [CCAvenue](https://www.ccavenue.com/) | `CCAvenue` | Yes |
 | [PayUMoney](https://www.payumoney.com/) | `PayUMoney` | No |
 | [EBS](https://www.ebs.in) | `EBS` | No |
 | [CitrusPay](http://www.citruspay.com/) | `Citrus` | No |
@@ -266,13 +266,20 @@ public function response(Request $request)
 
 ## Payment Verification
 
-Paytm and Mocker can look up a payment's status, for example when it is still pending. Calling `verify()` on any other gateway throws `Softon\Indipay\Exceptions\UnsupportedOperationException`. A custom gateway opts in by implementing `Softon\Indipay\Gateways\VerifiesPayments`:
+CCAvenue, Paytm and Mocker can look up a payment's status, for example when it is still pending, or when the customer paid but your response route never received the callback. Calling `verify()` on any other gateway throws `Softon\Indipay\Exceptions\UnsupportedOperationException`. A custom gateway opts in by implementing `Softon\Indipay\Gateways\VerifiesPayments`:
 
 ```php
 // Paytm
 $order = Indipay::gateway('Paytm')->verify([
     'ORDERID' => '3322344231223',
     'amount' => '1200.00',
+]);
+
+// CCAvenue
+$order = Indipay::gateway('CCAvenue')->verify([
+    'order_id' => '3322344231223',
+    'amount' => '1200.00',
+    'tracking_id' => '112233445566', // optional: CCAvenue's tracking_id, if you have it
 ]);
 
 // Mocker
@@ -300,6 +307,35 @@ If the status call fails (a network or TLS error, a non-200 reply, or a body tha
 **Paytm's `verify()` requires `amount`.** Without it, `verify()` returns `false` and makes no status call. (In 3.x it raised a deprecation notice and accepted any amount.)
 
 Mocker's `verify()` throws `IndipayParametersMissingException` without `transaction_no` and `amount`, and reports `success` only when the reply's `amount` matches.
+
+### CCAvenue
+
+CCAvenue's `verify()` calls the Order Status Tracker API (`command=orderStatusTracker`), sending `order_id` as `order_no` and `tracking_id`, when given, as `reference_no`. It returns `false` when `order_id` or `amount` is missing, and makes no call.
+
+Otherwise it returns the order's fields from CCAvenue, such as `order_status`, `order_amt`, `order_gross_amt`, `reference_no` and `order_bank_ref_no`. Their `status` is one of three values:
+
+| `status` | When |
+|---|---|
+| `success` | `order_status` is in `paidStatuses`, the reply's `order_no` is `order_id`, and `order_amt` equals `amount` (compared as numbers) |
+| `failure` | `order_status` is in `failedStatuses`, or the reply is about another order, or a paid order's `order_amt` is not `amount` |
+| `pending` | anything else: `Initiated`, `Awaited`, `Timeout`, an `order_status` in neither list, an API error, or a call that failed or could not be read |
+
+**Treat `pending` as "ask again later", never as "not paid".** CCAvenue's own `status` field, if any, is returned as `ccavenue_status`, and the reason for a `pending` or mismatched result is in `error`.
+
+`amount` is compared with `order_amt`, the order's own amount. If your account adds a surcharge, the customer pays more than that, and the gross amount is returned separately in `order_gross_amt`.
+
+The defaults follow the API Implementation Guide in the CCAvenue merchant dashboard (Resources → API Implementation Guide). They are configurable in `config/indipay.php` under `ccavenue`.
+
+**CCAvenue accepts API calls only from IP addresses registered for API access on your account.** Registering an IP gives it its own access code, and the encryption key is mapped to that access code. A call from an IP that isn't registered, or one that uses your website's access code, fails with `status=1`, `Access_code: Invalid Parameter` and error code `51407`, "You are not allowed to perform this operation". `verify()` reports that as `pending`, with the message in `error`.
+
+- `statusEndPoint` / `statusTestEndPoint` (`INDIPAY_CCAVENUE_STATUS_URL`, `INDIPAY_CCAVENUE_STATUS_TEST_URL`): default `https://api.ccavenue.com/apis/servlet/DoWebTrans` and `https://apitest.ccavenue.com/apis/servlet/DoWebTrans`.
+- `statusApiVersion` (`INDIPAY_CCAVENUE_STATUS_API_VERSION`): default `1.1`, the guide's current value.
+- `paidStatuses`: default `Successful` and `Shipped` ("transaction is confirmed"). `Success` is what the redirect callback sends. The status API does not document it, so the status API reports it as `pending`.
+- `failedStatuses`: default `Aborted`, `Unsuccessful`, `Invalid`, `Cancelled`, `Fraud`, `Auto-Cancelled`, `Auto-Reversed`, `Refunded`, `Chargeback`, `System refund`. The guide's other values, `Initiated` and `Awaited`, are `pending`.
+
+Status values are compared without regard to case. A published config from an earlier release has none of these keys, and the defaults apply.
+
+The reply envelope is form-encoded (`status=...&enc_response=...&enc_error_code=...`). A JSON envelope is also accepted. The decrypted body is JSON as the guide shows it: flat, or wrapped in `Order_Status_Result`. The older `key=value&...` form is also read.
 
 ## Testing
 
